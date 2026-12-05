@@ -74,83 +74,6 @@
     </nav>
 
     <main class="workspace">
-      <!-- Visual Stage & Primary Readout -->
-      <section class="stage-column" aria-label="Live dram visualization and result">
-        <article class="panel hero-stage">
-          <div class="hero-top">
-            <div class="stage-glass-wrap">
-              <div id="glencairn-mount" class="glencairn-mount"></div>
-              <div id="contraction-glass-note" class="glass-caption" hidden>
-                <span class="legend-swatch swatch-ideal"></span>
-                <span>Pre-contraction</span>
-              </div>
-            </div>
-
-            <div class="stage-headline">
-              <div class="readout-eyebrow" id="hero-eyebrow">Resulting Strength</div>
-
-              <div class="hero-metric" id="hero-metric" aria-live="polite">
-                <span id="hero-value" class="hero-number">55.6</span>
-                <span id="hero-unit" class="hero-unit">% ABV</span>
-              </div>
-
-              <p id="hero-secondary" class="hero-secondary">111.2 US Proof · Neat dram</p>
-
-              <div id="error-banner" class="error-banner" role="alert" hidden></div>
-
-              <div class="zone-strip" id="zone-strip">
-                <span id="zone-label" class="zone-label">Cask Strength</span>
-                <span id="zone-note" class="zone-note">Concentrated oils and oak spice; responds well to pipette drops.</span>
-              </div>
-            </div>
-          </div>
-
-          <dl class="metrics-grid">
-            <div class="metric-item">
-              <dt id="stat-1-label">Water Added</dt>
-              <dd id="stat-1-value">2.5 mL</dd>
-              <span id="stat-1-sub" class="metric-sub">50 drops · 0.5 tsp</span>
-            </div>
-            <div class="metric-item">
-              <dt id="stat-2-label">Final Dram</dt>
-              <dd id="stat-2-value">52.4 mL</dd>
-              <span id="stat-2-sub" class="metric-sub">4.8% water share</span>
-            </div>
-            <div class="metric-item metric-item-wide" id="stat-oiml-wrap">
-              <dt>OIML 20 °C Contraction</dt>
-              <dd id="stat-oiml-value">−0.10 mL</dd>
-              <span id="stat-oiml-sub" class="metric-sub">+0.10% ABV vs. ideal linear mix</span>
-            </div>
-          </dl>
-
-          <button id="btn-transfer-forward" class="btn-transfer" type="button" hidden>
-            Fine-tune this pour in Add Water mode →
-          </button>
-        </article>
-
-        <!-- Interactive Dilution Curve -->
-        <article class="panel curve-panel">
-          <div class="panel-head">
-            <div>
-              <h2>Dilution Curve</h2>
-              <p class="panel-sub" id="curve-sub">Drag across the curve to explore strength drop by drop</p>
-            </div>
-            <div class="curve-legend" aria-label="Curve legend">
-              <span class="legend-item">
-                <span class="legend-swatch swatch-main"></span>
-                <span id="legend-main-label">OIML 20 °C</span>
-              </span>
-              <span class="legend-item" id="legend-ideal-item">
-                <span class="legend-swatch swatch-ideal"></span>
-                <span>Ideal linear</span>
-              </span>
-            </div>
-          </div>
-
-          <div id="curve-mount" class="curve-mount"></div>
-        </article>
-      </section>
-
       <!-- Controls Column -->
       <section class="controls-column" aria-label="Dram parameters">
         <article class="panel controls-panel">
@@ -337,6 +260,83 @@
               </p>
             </div>
           </details>
+        </article>
+      </section>
+
+      <!-- Visual Stage & Primary Readout -->
+      <section class="stage-column" aria-label="Live dram visualization and result">
+        <article class="panel hero-stage">
+          <div class="hero-top">
+            <div class="stage-glass-wrap">
+              <div id="glencairn-mount" class="glencairn-mount"></div>
+              <div id="contraction-glass-note" class="glass-caption" hidden>
+                <span class="legend-swatch swatch-ideal"></span>
+                <span>Pre-contraction</span>
+              </div>
+            </div>
+
+            <div class="stage-headline">
+              <div class="readout-eyebrow" id="hero-eyebrow">Resulting Strength</div>
+
+              <div class="hero-metric" id="hero-metric" aria-live="polite">
+                <span id="hero-value" class="hero-number">55.6</span>
+                <span id="hero-unit" class="hero-unit">% ABV</span>
+              </div>
+
+              <p id="hero-secondary" class="hero-secondary">111.2 US Proof · Neat dram</p>
+
+              <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+              <div class="zone-strip" id="zone-strip">
+                <span id="zone-label" class="zone-label">Cask Strength</span>
+                <span id="zone-note" class="zone-note">Concentrated oils and oak spice; responds well to pipette drops.</span>
+              </div>
+            </div>
+          </div>
+
+          <dl class="metrics-grid">
+            <div class="metric-item">
+              <dt id="stat-1-label">Water Added</dt>
+              <dd id="stat-1-value">2.5 mL</dd>
+              <span id="stat-1-sub" class="metric-sub">50 drops · 0.5 tsp</span>
+            </div>
+            <div class="metric-item">
+              <dt id="stat-2-label">Final Dram</dt>
+              <dd id="stat-2-value">52.4 mL</dd>
+              <span id="stat-2-sub" class="metric-sub">4.8% water share</span>
+            </div>
+            <div class="metric-item metric-item-wide" id="stat-oiml-wrap">
+              <dt>OIML 20 °C Contraction</dt>
+              <dd id="stat-oiml-value">−0.10 mL</dd>
+              <span id="stat-oiml-sub" class="metric-sub">+0.10% ABV vs. ideal linear mix</span>
+            </div>
+          </dl>
+
+          <button id="btn-transfer-forward" class="btn-transfer" type="button" hidden>
+            Fine-tune this pour in Add Water mode →
+          </button>
+        </article>
+
+        <!-- Interactive Dilution Curve -->
+        <article class="panel curve-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Dilution Curve</h2>
+              <p class="panel-sub" id="curve-sub">Drag across the curve to explore strength drop by drop</p>
+            </div>
+            <div class="curve-legend" aria-label="Curve legend">
+              <span class="legend-item">
+                <span class="legend-swatch swatch-main"></span>
+                <span id="legend-main-label">OIML 20 °C</span>
+              </span>
+              <span class="legend-item" id="legend-ideal-item">
+                <span class="legend-swatch swatch-ideal"></span>
+                <span>Ideal linear</span>
+              </span>
+            </div>
+          </div>
+
+          <div id="curve-mount" class="curve-mount"></div>
         </article>
       </section>
     </main>

@@ -275,14 +275,6 @@ body {
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.94fr);
     gap: 18px;
   }
-
-  .controls-column {
-    order: 1;
-  }
-
-  .stage-column {
-    order: 2;
-  }
 }
 
 .stage-column,
