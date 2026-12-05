@@ -1,0 +1,101 @@
+{
+  "id": "./",
+  "name": "Cask & Drop — Whisky Dilution Calculator",
+  "short_name": "Cask & Drop",
+  "description": "Offline-first whisky dilution calculator with Add Water and Target ABV modes, drop and teaspoon quick controls, optional OIML 20 °C volume contraction, Glencairn visual, and interactive dilution curve.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#120F0D",
+  "theme_color": "#120F0D",
+  "categories": ["food", "utilities", "lifestyle"],
+  "lang": "en",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add Water → ABV",
+      "short_name": "Add Water",
+      "description": "Calculate resulting ABV from drops or teaspoons added to a dram",
+      "url": "./?mode=forward",
+      "icons": [
+        {
+          "src": "icons/shortcut-forward.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Target ABV → Water",
+      "short_name": "Target ABV",
+      "description": "Find exact water required to reach a target ABV",
+      "url": "./?mode=reverse",
+      "icons": [
+        {
+          "src": "icons/shortcut-reverse.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Nosing Strength (25%)",
+      "short_name": "Nosing 25%",
+      "description": "Dilute a dram to traditional 25% ABV master blender nosing strength",
+      "url": "./?mode=reverse&target=25",
+      "icons": [
+        {
+          "src": "icons/shortcut-nosing.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Classic 46% Dram",
+      "short_name": "46% Dram",
+      "description": "Bring a cask strength pour down to classic 46% ABV",
+      "url": "./?mode=reverse&target=46",
+      "icons": [
+        {
+          "src": "icons/shortcut-dram.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

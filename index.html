@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Cask &amp; Drop — Whisky Dilution Calculator</title>
+  <meta name="description" content="Offline-first whisky dilution calculator PWA with Add Water and Target ABV modes, mL and fl oz units, drop and teaspoon quick buttons, optional OIML 20 °C volume contraction, Glencairn visual, and interactive dilution curve.">
+  <meta name="theme-color" content="#120F0D">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cask &amp; Drop">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="icons/icon.svg" width="36" height="36" alt="" aria-hidden="true">
+        <div class="brand-copy">
+          <h1>Cask &amp; Drop</h1>
+          <p class="brand-sub">Whisky Dilution Calculator</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-install" class="btn-install" type="button" hidden aria-label="Install Cask &amp; Drop app">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m7 10 5 5 5-5"/>
+            <path d="M5 21h14"/>
+          </svg>
+          <span>Install</span>
+        </button>
+
+        <div class="unit-toggle" role="group" aria-label="Volume unit">
+          <button id="unit-ml" class="unit-btn is-active" type="button" data-unit="ml" aria-pressed="true">mL</button>
+          <button id="unit-floz" class="unit-btn" type="button" data-unit="floz" aria-pressed="false">fl oz</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="mode-bar" role="tablist" aria-label="Calculation mode">
+      <button
+        id="tab-forward"
+        class="mode-tab is-active"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-forward"
+        data-mode="forward"
+      >
+        <span class="mode-tab-title">Add Water → ABV</span>
+        <span class="mode-tab-hint">Drops &amp; tsp to strength</span>
+      </button>
+      <button
+        id="tab-reverse"
+        class="mode-tab"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-reverse"
+        data-mode="reverse"
+      >
+        <span class="mode-tab-title">Target ABV → Water</span>
+        <span class="mode-tab-hint">Hit an exact strength</span>
+      </button>
+    </nav>
+
+    <main class="workspace">
+      <!-- Visual Stage & Primary Readout -->
+      <section class="stage-column" aria-label="Live dram visualization and result">
+        <article class="panel hero-stage">
+          <div class="hero-top">
+            <div class="stage-glass-wrap">
+              <div id="glencairn-mount" class="glencairn-mount"></div>
+              <div id="contraction-glass-note" class="glass-caption" hidden>
+                <span class="legend-swatch swatch-ideal"></span>
+                <span>Pre-contraction</span>
+              </div>
+            </div>
+
+            <div class="stage-headline">
+              <div class="readout-eyebrow" id="hero-eyebrow">Resulting Strength</div>
+
+              <div class="hero-metric" id="hero-metric" aria-live="polite">
+                <span id="hero-value" class="hero-number">55.6</span>
+                <span id="hero-unit" class="hero-unit">% ABV</span>
+              </div>
+
+              <p id="hero-secondary" class="hero-secondary">111.2 US Proof · Neat dram</p>
+
+              <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+              <div class="zone-strip" id="zone-strip">
+                <span id="zone-label" class="zone-label">Cask Strength</span>
+                <span id="zone-note" class="zone-note">Concentrated oils and oak spice; responds well to pipette drops.</span>
+              </div>
+            </div>
+          </div>
+
+          <dl class="metrics-grid">
+            <div class="metric-item">
+              <dt id="stat-1-label">Water Added</dt>
+              <dd id="stat-1-value">2.5 mL</dd>
+              <span id="stat-1-sub" class="metric-sub">50 drops · 0.5 tsp</span>
+            </div>
+            <div class="metric-item">
+              <dt id="stat-2-label">Final Dram</dt>
+              <dd id="stat-2-value">52.4 mL</dd>
+              <span id="stat-2-sub" class="metric-sub">4.8% water share</span>
+            </div>
+            <div class="metric-item metric-item-wide" id="stat-oiml-wrap">
+              <dt>OIML 20 °C Contraction</dt>
+              <dd id="stat-oiml-value">−0.10 mL</dd>
+              <span id="stat-oiml-sub" class="metric-sub">+0.10% ABV vs. ideal linear mix</span>
+            </div>
+          </dl>
+
+          <button id="btn-transfer-forward" class="btn-transfer" type="button" hidden>
+            Fine-tune this pour in Add Water mode →
+          </button>
+        </article>
+
+        <!-- Interactive Dilution Curve -->
+        <article class="panel curve-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Dilution Curve</h2>
+              <p class="panel-sub" id="curve-sub">Drag across the curve to explore strength drop by drop</p>
+            </div>
+            <div class="curve-legend" aria-label="Curve legend">
+              <span class="legend-item">
+                <span class="legend-swatch swatch-main"></span>
+                <span id="legend-main-label">OIML 20 °C</span>
+              </span>
+              <span class="legend-item" id="legend-ideal-item">
+                <span class="legend-swatch swatch-ideal"></span>
+                <span>Ideal linear</span>
+              </span>
+            </div>
+          </div>
+
+          <div id="curve-mount" class="curve-mount"></div>
+        </article>
+      </section>
+
+      <!-- Controls Column -->
+      <section class="controls-column" aria-label="Dram parameters">
+        <article class="panel controls-panel">
+          <h2 class="sr-only">Dram Inputs</h2>
+
+          <!-- Initial Whisky ABV -->
+          <div class="field-group">
+            <div class="field-header">
+              <label for="input-initial-abv">Starting Whisky ABV</label>
+              <div class="number-box">
+                <input
+                  id="input-initial-abv"
+                  type="number"
+                  inputmode="decimal"
+                  min="5"
+                  max="96"
+                  step="0.1"
+                  value="58.4"
+                  aria-label="Starting whisky ABV percent"
+                >
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <input
+              id="slider-initial-abv"
+              class="range-slider"
+              type="range"
+              min="30"
+              max="75"
+              step="0.1"
+              value="58.4"
+              aria-label="Starting whisky ABV slider"
+            >
+            <div class="chip-row" aria-label="Common bottle strengths">
+              <button class="chip" type="button" data-init-abv="40">40%</button>
+              <button class="chip" type="button" data-init-abv="43">43%</button>
+              <button class="chip" type="button" data-init-abv="46">46%</button>
+              <button class="chip" type="button" data-init-abv="50">50%</button>
+              <button class="chip" type="button" data-init-abv="58.4">58.4%</button>
+              <button class="chip" type="button" data-init-abv="63.5">63.5%</button>
+            </div>
+          </div>
+
+          <hr class="hairline">
+
+          <!-- Whisky Pour Volume -->
+          <div class="field-group">
+            <div class="field-header">
+              <label for="input-pour-vol">Whisky Pour Volume</label>
+              <div class="number-box">
+                <input
+                  id="input-pour-vol"
+                  type="number"
+                  inputmode="decimal"
+                  min="0.1"
+                  max="1000"
+                  step="any"
+                  value="50"
+                  aria-label="Whisky pour volume"
+                >
+                <span id="suffix-pour-vol" class="input-suffix">mL</span>
+              </div>
+            </div>
+            <div id="pour-presets" class="chip-row" aria-label="Standard dram pour presets"></div>
+          </div>
+
+          <hr class="hairline">
+
+          <!-- Forward Mode Controls: Add Water -->
+          <div id="panel-forward" class="mode-panel" role="tabpanel" aria-labelledby="tab-forward">
+            <div class="field-group">
+              <div class="field-header">
+                <label for="input-water-added">Water Added</label>
+                <div class="number-box">
+                  <input
+                    id="input-water-added"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    max="1000"
+                    step="any"
+                    value="2.5"
+                    aria-label="Water added"
+                  >
+                  <span id="suffix-water-added" class="input-suffix">mL</span>
+                </div>
+              </div>
+
+              <div class="quick-pad" role="group" aria-label="Quick drop and teaspoon water increments">
+                <button class="quick-btn" type="button" data-add-ml="0.05">
+                  <span class="quick-btn-main">+1 drop</span>
+                  <span class="quick-btn-sub">0.05 mL</span>
+                </button>
+                <button class="quick-btn" type="button" data-add-ml="0.25">
+                  <span class="quick-btn-main">+5 drops</span>
+                  <span class="quick-btn-sub">0.25 mL</span>
+                </button>
+                <button class="quick-btn" type="button" data-add-ml="0.5">
+                  <span class="quick-btn-main">+10 drops</span>
+                  <span class="quick-btn-sub">0.5 mL</span>
+                </button>
+                <button class="quick-btn" type="button" data-add-ml="2.5">
+                  <span class="quick-btn-main">+½ tsp</span>
+                  <span class="quick-btn-sub">2.5 mL</span>
+                </button>
+                <button class="quick-btn" type="button" data-add-ml="5">
+                  <span class="quick-btn-main">+1 tsp</span>
+                  <span class="quick-btn-sub">5.0 mL</span>
+                </button>
+              </div>
+
+              <div class="water-utility-row">
+                <button id="btn-minus-drop" class="util-btn" type="button">−1 drop</button>
+                <button id="btn-undo-water" class="util-btn" type="button" disabled>Undo</button>
+                <button id="btn-reset-water" class="util-btn" type="button">Reset Neat</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reverse Mode Controls: Target ABV -->
+          <div id="panel-reverse" class="mode-panel" role="tabpanel" aria-labelledby="tab-reverse" hidden>
+            <div class="field-group">
+              <div class="field-header">
+                <label for="input-target-abv">Target Drinking ABV</label>
+                <div class="number-box">
+                  <input
+                    id="input-target-abv"
+                    type="number"
+                    inputmode="decimal"
+                    min="1"
+                    max="95"
+                    step="0.1"
+                    value="46"
+                    aria-label="Target ABV percent"
+                  >
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+              <input
+                id="slider-target-abv"
+                class="range-slider"
+                type="range"
+                min="15"
+                max="70"
+                step="0.1"
+                value="46"
+                aria-label="Target ABV slider"
+              >
+              <div id="target-presets" class="chip-row" aria-label="Target ABV presets">
+                <button class="chip" type="button" data-target-abv="50">50% Full</button>
+                <button class="chip" type="button" data-target-abv="46">46% Classic</button>
+                <button class="chip" type="button" data-target-abv="43">43% Smooth</button>
+                <button class="chip" type="button" data-target-abv="40">40% Standard</button>
+                <button class="chip" type="button" data-target-abv="35">35% Soft</button>
+                <button class="chip" type="button" data-target-abv="25">25% Nosing</button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="hairline">
+
+          <!-- OIML 20°C Volume Contraction Switch -->
+          <div class="oiml-row">
+            <div class="oiml-copy">
+              <label for="toggle-oiml" class="oiml-title">OIML 20 °C Volume Contraction</label>
+              <p class="oiml-desc">Accounts for ethanol–water hydrogen-bond shrinkage per OIML R 22 tables.</p>
+            </div>
+            <label class="switch">
+              <input id="toggle-oiml" type="checkbox" checked>
+              <span class="switch-track" aria-hidden="true">
+                <span class="switch-thumb"></span>
+              </span>
+            </label>
+          </div>
+
+          <details class="science-details">
+            <summary>Measure conventions &amp; OIML physics</summary>
+            <div class="science-body">
+              <p>
+                <strong>OIML R 22 (1975) at 20 °C:</strong> Mixing ethanol and water contracts total volume by up to 3.5% as water molecules pack between ethanol chains. Conserving ethanol mass using the 12-term OIML density polynomial means reaching a target ABV takes slightly more water than simple linear math predicts.
+              </p>
+              <p>
+                <strong>Bar &amp; pipette measures:</strong> 1 drop = <code>0.05 mL</code> (20 drops/mL), 1 metric tsp = <code>5.0 mL</code> (100 drops), 1 US fl oz = <code>29.5735 mL</code>.
+              </p>
+            </div>
+          </details>
+        </article>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="status-pill" id="offline-status">
+        <span class="status-dot" id="offline-dot" aria-hidden="true"></span>
+        <span id="offline-text">Offline-ready</span>
+      </div>
+      <span class="footer-note">OIML R 22 · 20 °C Reference</span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

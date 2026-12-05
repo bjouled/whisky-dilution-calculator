@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Cask &amp; Drop icon">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#2A1F18"/>
+      <stop offset="65%" stop-color="#17120F"/>
+      <stop offset="100%" stop-color="#0F0B09"/>
+    </radialGradient>
+    <linearGradient id="whisky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5BD5B"/>
+      <stop offset="48%" stop-color="#D47A24"/>
+      <stop offset="100%" stop-color="#8B3A0E"/>
+    </linearGradient>
+    <linearGradient id="drop" x1="25%" y1="10%" x2="75%" y2="100%">
+      <stop offset="0%" stop-color="#E4F7FF"/>
+      <stop offset="45%" stop-color="#88D2EC"/>
+      <stop offset="100%" stop-color="#3E92B5"/>
+    </linearGradient>
+    <linearGradient id="glassStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7ECDC" stop-opacity="0.92"/>
+      <stop offset="50%" stop-color="#D7BE9E" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#F2E4CE" stop-opacity="0.88"/>
+    </linearGradient>
+    <clipPath id="bowlClip">
+      <path d="M 190 190 C 176 244, 152 276, 152 320 C 152 374, 198 398, 256 398 C 314 398, 360 374, 360 320 C 360 276, 336 244, 322 190 Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="316" r="142" fill="#D88A30" opacity="0.11"/>
+
+  <!-- Water drop poised above rim -->
+  <path d="M 256 66 C 256 66, 286 108, 286 128 C 286 144.6, 272.6 158, 256 158 C 239.4 158, 226 144.6, 226 128 C 226 108, 256 66, 256 66 Z" fill="url(#drop)"/>
+  <ellipse cx="246" cy="121" rx="6" ry="11" transform="rotate(-18 246 121)" fill="#FFFFFF" opacity="0.65"/>
+
+  <!-- Liquid inside Glencairn bowl -->
+  <g clip-path="url(#bowlClip)">
+    <rect x="140" y="294" width="232" height="116" fill="url(#whisky)"/>
+    <ellipse cx="256" cy="294" rx="108" ry="12" fill="#FBE09C" opacity="0.72"/>
+    <ellipse cx="256" cy="294" rx="80" ry="6.5" fill="#FFF3CF" opacity="0.4"/>
+  </g>
+
+  <!-- Glencairn crystal outline & solid foot -->
+  <path d="M 190 190 C 176 244, 152 276, 152 320 C 152 374, 198 398, 256 398 C 314 398, 360 374, 360 320 C 360 276, 336 244, 322 190" fill="none" stroke="url(#glassStroke)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="256" cy="190" rx="66" ry="10" fill="none" stroke="url(#glassStroke)" stroke-width="9"/>
+
+  <!-- Heavy solid Glencairn base -->
+  <path d="M 218 394 C 216 410, 200 420, 192 430 C 188 436, 194 444, 256 444 C 318 444, 324 436, 320 430 C 312 420, 296 410, 294 394 Z" fill="#EBDAC3" fill-opacity="0.16" stroke="url(#glassStroke)" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- Specular glass gleam -->
+  <path d="M 183 278 C 175 304, 175 334, 192 358" fill="none" stroke="#FFF6E8" stroke-width="7" stroke-linecap="round" opacity="0.48"/>
+</svg>
