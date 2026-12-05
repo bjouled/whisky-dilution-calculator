@@ -164,6 +164,9 @@ class WhiskyApp {
       toggleOiml: q('toggle-oiml'),
       offlineDot: q('offline-dot'),
       offlineText: q('offline-text'),
+      updateBanner: q('update-banner'),
+      btnUpdateReload: q('btn-update-reload'),
+      btnUpdateDismiss: q('btn-update-dismiss'),
     };
   }
 
@@ -560,12 +563,74 @@ class WhiskyApp {
       this.els.btnInstall.hidden = true;
     });
 
-    // Register offline-first Service Worker
+    // Register offline-first Service Worker & handle in-app update banner
     if ('serviceWorker' in navigator) {
+      let waitingWorker = null;
+      let reloading = false;
+      let lastUpdateCheck = 0;
+
+      const showUpdateBanner = (worker) => {
+        if (!worker) return;
+        waitingWorker = worker;
+        this.els.updateBanner.hidden = false;
+      };
+
+      this.els.btnUpdateReload.addEventListener('click', () => {
+        if (waitingWorker) {
+          this.els.btnUpdateReload.disabled = true;
+          this.els.btnUpdateReload.textContent = 'Updating…';
+          waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        } else {
+          window.location.reload();
+        }
+      });
+
+      this.els.btnUpdateDismiss.addEventListener('click', () => {
+        this.els.updateBanner.hidden = true;
+      });
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      });
+
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
-          console.warn('Service worker registration failed:', err);
-        });
+        navigator.serviceWorker
+          .register('./sw.js', { scope: './', updateViaCache: 'none' })
+          .then((reg) => {
+            if (reg.waiting && navigator.serviceWorker.controller) {
+              showUpdateBanner(reg.waiting);
+            }
+
+            reg.addEventListener('updatefound', () => {
+              const incoming = reg.installing;
+              if (!incoming) return;
+              incoming.addEventListener('statechange', () => {
+                if (incoming.state === 'installed' && navigator.serviceWorker.controller) {
+                  showUpdateBanner(incoming);
+                }
+              });
+            });
+
+            const checkForUpdate = () => {
+              if (!navigator.onLine) return;
+              const now = Date.now();
+              if (now - lastUpdateCheck < 60_000) return;
+              lastUpdateCheck = now;
+              reg.update().catch(() => {});
+            };
+
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') {
+                checkForUpdate();
+              }
+            });
+            window.addEventListener('online', checkForUpdate);
+          })
+          .catch((err) => {
+            console.warn('Service worker registration failed:', err);
+          });
       });
     }
   }

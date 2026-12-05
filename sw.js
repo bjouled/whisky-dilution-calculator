@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cask-and-drop-v1.0.2';
+const CACHE_NAME = 'cask-and-drop-v1.0.3';
 
 const PRECACHE_ASSETS = [
   './',
@@ -24,11 +24,25 @@ const PRECACHE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        PRECACHE_ASSETS.map((url) =>
+          fetch(new Request(url, { cache: 'reload' })).then((response) => {
+            if (!response.ok) {
+              throw new Error(`Precache failed for ${url}: ${response.status}`);
+            }
+            return cache.put(url, response);
+          })
+        )
+      )
+    )
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -54,41 +68,35 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Navigation requests (including Android shortcut URLs like ./?mode=reverse&target=25)
-  // serve from precache immediately offline-first, with network refresh in background.
+  // serve from the active version's precache offline-first.
   if (request.mode === 'navigate') {
     event.respondWith(
-      caches.match('./index.html', { ignoreSearch: true }).then((cached) => {
-        const networkFetch = fetch(request)
-          .then((response) => {
-            if (response && response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-            }
-            return response;
-          })
-          .catch(() => cached);
-
-        return cached || networkFetch;
-      })
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match('./index.html', { ignoreSearch: true }).then((cached) => {
+          if (cached) return cached;
+          return fetch(request).catch(() => cache.match('./index.html'));
+        })
+      )
     );
     return;
   }
 
-  // Static app shell assets: Cache-First, falling back to network and updating cache.
+  // Static app shell assets: Cache-First from the active version cache.
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((cached) => {
-      if (cached) {
-        return cached;
-      }
-      return fetch(request)
-        .then((response) => {
-          if (response && response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match('./index.html'));
-    })
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(request, { ignoreSearch: true }).then((cached) => {
+        if (cached) {
+          return cached;
+        }
+        return fetch(request)
+          .then((response) => {
+            if (response && response.ok && response.type === 'basic') {
+              cache.put(request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cache.match('./index.html'));
+      })
+    )
   );
 });

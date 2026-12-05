@@ -1065,6 +1065,108 @@ body {
   font-size: 0.71rem;
 }
 
+/* ==========================================================================
+   PWA Update Ready Banner
+   ========================================================================== */
+
+.update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(calc(100vw - 28px), 380px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 15px;
+  border-radius: 14px;
+  background: rgba(34, 27, 22, 0.96);
+  border: 1px solid rgba(228, 155, 63, 0.38);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 245, 230, 0.07);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: updateToastIn 260ms var(--ease-out) forwards;
+}
+
+@keyframes updateToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.update-banner-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.update-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber-bright);
+  flex-shrink: 0;
+}
+
+.update-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-update-reload {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 155, 63, 0.45);
+  background: var(--amber-soft);
+  color: var(--amber-bright);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+}
+
+.btn-update-reload:hover {
+  background: rgba(228, 155, 63, 0.24);
+}
+
+.btn-update-reload:active {
+  transform: scale(0.96);
+}
+
+.btn-update-dismiss {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.btn-update-dismiss:hover {
+  background: rgba(245, 237, 224, 0.08);
+  color: var(--ink-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
